@@ -491,7 +491,7 @@ table {
     }
 }
 
-/* --- FinancialAnalytics additions --- */
+/* --- summary figures --- */
 
 .kpi {
     display: grid;
@@ -662,6 +662,30 @@ select {
 /* phone layout: the wide tables become stacked cards ---------------------- */
 
 @media (max-width: 640px) {
+    /* a phone screen fits two summary cards side by side, which halves the scrolling */
+    .kpi {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .cards .card {
+        padding: 14px;
+    }
+
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .actions .button {
+        text-align: center;
+    }
+
     .table-wrap {
         padding: 2px 0;
     }
