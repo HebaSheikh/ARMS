@@ -1,0 +1,96 @@
+@page "/"
+@inject IReadOnlyList<Job> Jobs
+@inject IReadOnlyList<Candidate> Candidates
+@inject IReadOnlyList<Application> Applications
+@inject IReadOnlyList<Placement> Placements
+@inject DashboardService Dashboard
+@inject TimeToFillService TimeToFill
+@inject FeeService Fees
+
+<PageTitle>ARMS — recruitment pipeline in C#</PageTitle>
+
+<section class="hero">
+    <p class="eyebrow">.NET 8 · C# · WEBASSEMBLY</p>
+    <h1>A hiring pipeline that enforces its own rules.</h1>
+    <p class="lede">
+        ARMS tracks candidates from application to placement for an invented agency. The stage
+        rules, the funnel maths, time-to-fill and the GDPR retention window are all ordinary C#
+        you can read, and this page runs that same code in your browser.
+    </p>
+    <div class="actions">
+        <a class="button" href="pipeline">Open the pipeline</a>
+        <a class="button" href="funnel">See the funnel</a>
+        <a class="button" href="retention">Check retention</a>
+    </div>
+</section>
+
+<h2>Today at @SampleAgency.Name</h2>
+<p class="muted">Snapshot date @Formats.Date(SampleAgency.AsOf), fixed so the numbers never drift.</p>
+
+<div class="kpi">
+    <div class="kpi-card">
+        <div class="kpi-label">Open jobs</div>
+        <div class="kpi-value">@_snapshot.OpenJobs</div>
+        <div class="kpi-change flat">@_snapshot.OpenPositions positions</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Active applications</div>
+        <div class="kpi-value">@_snapshot.ActiveApplications</div>
+        <div class="kpi-change flat">still in the pipeline</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Hires, last 90 days</div>
+        <div class="kpi-value">@_snapshot.HiresLast90Days</div>
+        <div class="kpi-change flat">@Placements.Count placements on record</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Average time to fill</div>
+        <div class="kpi-value">@(_snapshot.AverageTimeToFillDays is null ? "n/a" : _snapshot.AverageTimeToFillDays.Value.ToString("0.0") + " days")</div>
+        <div class="kpi-change flat">first hire, job open date to hire date</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Placement fees</div>
+        <div class="kpi-value">@Formats.Money(Fees.Total(Placements))</div>
+        <div class="kpi-change flat">@Placements.Count placements at the agency's bands</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Candidates to anonymise</div>
+        <div class="kpi-value">@_snapshot.CandidatesDueForAnonymisation</div>
+        <div class="kpi-change flat">past the retention window or without consent</div>
+    </div>
+</div>
+
+<h2>What it does</h2>
+<div class="kpi">
+    <div class="kpi-card">
+        <div class="kpi-label">Pipeline</div>
+        <p>Every stage change goes through one rules table: applied to screening to interview to offer to hired, with a reason required before anyone is rejected.</p>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Funnel</div>
+        <p>How many candidates reached each stage and what share moved on, so the step that loses the most people is named instead of guessed.</p>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Time to fill</div>
+        <p>Days from opening a job to the first hire, per job and per department, with the median next to the average so one slow role cannot hide the rest.</p>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Retention</div>
+        <p>A 730-day window and a 30-day grace period for candidates who never gave consent. Anonymising strips the name and email and keeps the row, so the counts do not change.</p>
+    </div>
+</div>
+
+<p class="note">
+    The agency, the candidates, the jobs and every date on this page are invented for this project.
+    No real person, client or employer appears in it, and the fee bands are the agency's own policy
+    rather than an industry standard.
+</p>
+
+@code {
+    private AgencySnapshot _snapshot = default!;
+
+    protected override void OnInitialized()
+    {
+        _snapshot = Dashboard.Summarise(Jobs, Candidates, Applications, SampleAgency.AsOf);
+    }
+}

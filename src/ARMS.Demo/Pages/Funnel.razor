@@ -1,0 +1,95 @@
+@page "/funnel"
+@inject IReadOnlyList<Job> Jobs
+@inject IReadOnlyList<Application> Applications
+@inject FunnelService FunnelSvc
+
+<PageTitle>Funnel — ARMS</PageTitle>
+
+<h1>Funnel</h1>
+<p class="lede">
+    How many applications reached each stage, and what share moved on from the step before.
+    Rejected and withdrawn applications still count for the stages they had already reached, so the
+    funnel never shows a number going up as it goes down.
+</p>
+
+<div class="field">
+    <label for="job">Job</label>
+    <select id="job" @bind="_jobId" @bind:after="Refresh">
+        <option value="">All jobs</option>
+        @foreach (var job in Jobs.OrderBy(j => j.Title))
+        {
+            <option value="@job.Id">@job.Title (@job.Id)</option>
+        }
+    </select>
+</div>
+
+@if (_steps.Count > 0)
+{
+    <div class="bars">
+        @foreach (var step in _steps)
+        {
+            <div class="bar-row">
+                <span>@step.Stage</span>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width:@Width(step.Reached)%"></div>
+                </div>
+                <span class="num">@step.Reached</span>
+            </div>
+        }
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Stage</th>
+                    <th class="num">Reached</th>
+                    <th class="num">From previous step</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var step in _steps)
+                {
+                    <tr>
+                        <td class="name">@step.Stage</td>
+                        <td class="num" data-label="Reached">@step.Reached</td>
+                        <td class="num" data-label="Conversion">@Formats.Percent(step.ConversionFromPrevious)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (_weakest is not null)
+    {
+        <p class="note">
+            The step that loses the most people is <strong>@_weakest.Stage</strong>, where
+            @Formats.Percent(_weakest.ConversionFromPrevious) move on to the next stage.
+        </p>
+    }
+}
+else
+{
+    <p class="note">No applications on record for that job yet.</p>
+}
+
+@code {
+    private string _jobId = "";
+    private IReadOnlyList<FunnelStep> _steps = Array.Empty<FunnelStep>();
+    private FunnelStep? _weakest;
+
+    protected override void OnInitialized() => Refresh();
+
+    private void Refresh()
+    {
+        var job = string.IsNullOrEmpty(_jobId) ? null : _jobId;
+        _steps = FunnelSvc.Build(Applications, job);
+        _weakest = FunnelSvc.WeakestStep(job is null ? Applications : Applications.Where(a => a.JobId == job));
+    }
+
+    private int Width(int reached)
+    {
+        var top = _steps.Count == 0 ? 1 : Math.Max(1, _steps.Max(s => s.Reached));
+        return (int)Math.Round(reached * 100.0 / top);
+    }
+}

@@ -1,0 +1,109 @@
+@page "/pipeline"
+@inject IReadOnlyList<Job> Jobs
+@inject IReadOnlyList<Candidate> Candidates
+@inject IReadOnlyList<Application> Applications
+@inject DashboardService Dashboard
+@inject FunnelService Funnel
+
+<PageTitle>Pipeline — ARMS</PageTitle>
+
+<h1>Pipeline</h1>
+<p class="lede">
+    Every application sits in one stage, and the moves between stages are decided by
+    <code>PipelineRules</code>: applied, screening, interview, offer, hired, with rejected and
+    withdrawn as side exits. Rejecting always needs a written reason.
+</p>
+
+<h2>Where everything stands</h2>
+<div class="kpi">
+    @foreach (var stage in PipelineRules.MainPath)
+    {
+        <div class="kpi-card">
+            <div class="kpi-label">@Formats.Stage(stage)</div>
+            <div class="kpi-value">@_counts[stage]</div>
+        </div>
+    }
+</div>
+<div class="kpi">
+    <div class="kpi-card">
+        <div class="kpi-label">Rejected</div>
+        <div class="kpi-value">@_counts[ApplicationStage.Rejected]</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Withdrawn</div>
+        <div class="kpi-value">@_counts[ApplicationStage.Withdrawn]</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Stalled over 14 days</div>
+        <div class="kpi-value">@_stalled.Count</div>
+        <div class="kpi-change flat">still open, no stage change</div>
+    </div>
+</div>
+
+<h2>Open applications</h2>
+<p class="muted">Days in stage counted to the snapshot date, @Formats.Date(SampleAgency.AsOf).</p>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Application</th>
+                <th>Candidate</th>
+                <th>Job</th>
+                <th>Stage</th>
+                <th class="num">Days in stage</th>
+                <th>Can move to</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in _open)
+            {
+                <tr>
+                    <td class="name">@row.Application.Id</td>
+                    <td data-label="Candidate">@row.Candidate.FullName</td>
+                    <td data-label="Job">@row.Job.Title</td>
+                    <td data-label="Stage">
+                        <span class="tag @(row.Days > 14 ? "warn" : "")">@Formats.Stage(row.Application.Stage)</span>
+                    </td>
+                    <td class="num" data-label="Days in stage">@row.Days</td>
+                    <td class="explain">@string.Join(", ", PipelineRules.NextSteps(row.Application.Stage).Select(Formats.Stage))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2>Why the rules matter</h2>
+<p>
+    A move the rules do not allow throws instead of quietly corrupting the pipeline. An application
+    at offer cannot jump back to screening, a rejected application cannot move at all, and a
+    rejection without a reason is refused. The API endpoint <code>POST /api/applications/{id}/move</code>
+    is the only way a stage changes, and it returns the allowed next steps when it says no.
+</p>
+
+<p class="note">
+    Sample data only. The candidates here are invented, and no real person's details appear in this demo.
+</p>
+
+@code {
+    private IReadOnlyDictionary<ApplicationStage, int> _counts = default!;
+    private List<Row> _open = new();
+    private List<Application> _stalled = new();
+
+    private sealed record Row(Application Application, Candidate Candidate, Job Job, int Days);
+
+    protected override void OnInitialized()
+    {
+        _counts = Dashboard.StageCounts(Applications);
+        _stalled = Funnel.Stalled(Applications, SampleAgency.AsOf).ToList();
+
+        var candidates = Candidates.ToDictionary(c => c.Id);
+        var jobs = Jobs.ToDictionary(j => j.Id);
+
+        _open = Applications
+            .Where(a => !PipelineRules.IsClosed(a.Stage))
+            .OrderByDescending(a => PipelineRules.DaysInStage(a, SampleAgency.AsOf))
+            .Select(a => new Row(a, candidates[a.CandidateId], jobs[a.JobId], PipelineRules.DaysInStage(a, SampleAgency.AsOf)))
+            .ToList();
+    }
+}

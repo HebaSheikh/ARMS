@@ -1,0 +1,98 @@
+@page "/time-to-fill"
+@inject IReadOnlyList<Job> Jobs
+@inject IReadOnlyList<Application> Applications
+@inject TimeToFillService TimeToFillSvc
+
+<PageTitle>Time to fill — ARMS</PageTitle>
+
+<h1>Time to fill</h1>
+<p class="lede">
+    Days from a job opening to its first hire. The median sits next to the average because one slow
+    role can drag an average somewhere the rest of the agency never was.
+</p>
+
+<div class="kpi">
+    <div class="kpi-card">
+        <div class="kpi-label">Average</div>
+        <div class="kpi-value">@(_average is null ? "n/a" : _average.Value.ToString("0.0") + " days")</div>
+        <div class="kpi-change flat">across @_rows.Count filled jobs</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Median</div>
+        <div class="kpi-value">@(_median is null ? "n/a" : _median.Value.ToString("0.0") + " days")</div>
+        <div class="kpi-change flat">the middle job</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Hires, last 90 days</div>
+        <div class="kpi-value">@_hires90</div>
+        <div class="kpi-change flat">by hire date</div>
+    </div>
+</div>
+
+<h2>Job by job</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Job</th>
+                <th>Department</th>
+                <th class="num">Days to first hire</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in _rows)
+            {
+                <tr>
+                    <td class="name">@row.Title</td>
+                    <td data-label="Department">@row.Department</td>
+                    <td class="num" data-label="Days">@row.Days</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2>By department</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Department</th>
+                <th class="num">Hires</th>
+                <th class="num">Average days</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in _byDepartment)
+            {
+                <tr>
+                    <td class="name">@row.Department</td>
+                    <td class="num" data-label="Hires">@row.Hires</td>
+                    <td class="num" data-label="Average days">@row.AverageDays.ToString("0.0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<p class="note">
+    Only jobs that have been filled appear here. Open roles without a hire yet are in the pipeline,
+    not in the timing.
+</p>
+
+@code {
+    private IReadOnlyList<TimeToFill> _rows = Array.Empty<TimeToFill>();
+    private IReadOnlyList<(string Department, double AverageDays, int Hires)> _byDepartment = Array.Empty<(string, double, int)>();
+    private double? _average;
+    private double? _median;
+    private int _hires90;
+
+    protected override void OnInitialized()
+    {
+        _rows = TimeToFillSvc.PerJob(Jobs, Applications);
+        _average = TimeToFillSvc.Average(_rows);
+        _median = TimeToFillSvc.Median(_rows);
+        _byDepartment = TimeToFillSvc.ByDepartment(_rows);
+        _hires90 = TimeToFillSvc.HiresSince(Applications, SampleAgency.AsOf, 90);
+    }
+}

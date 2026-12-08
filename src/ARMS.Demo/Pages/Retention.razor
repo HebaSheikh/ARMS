@@ -1,0 +1,151 @@
+@page "/retention"
+@inject IReadOnlyList<Candidate> Candidates
+@inject RetentionService RetentionSvc
+
+<PageTitle>Retention — ARMS</PageTitle>
+
+<h1>Retention and forgetting</h1>
+<p class="lede">
+    Recruitment data is someone's personal data. <code>RetentionService</code> decides when a
+    candidate record has to go, and what "gone" means: the name and email are stripped, the row
+    stays, so the funnel and timing numbers do not move when a person is forgotten.
+</p>
+
+<div class="kpi">
+    <div class="kpi-card">
+        <div class="kpi-label">Retention window</div>
+        <div class="kpi-value">@RetentionService.RetentionDays days</div>
+        <div class="kpi-change flat">counted from the last activity</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Without consent</div>
+        <div class="kpi-value">@RetentionService.NoConsentGraceDays days</div>
+        <div class="kpi-change flat">grace period, then the record goes</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Due now</div>
+        <div class="kpi-value">@_due.Count</div>
+        <div class="kpi-change flat">of @Candidates.Count candidates on record</div>
+    </div>
+</div>
+
+<h2>Due for anonymisation</h2>
+@if (_due.Count == 0)
+{
+    <p class="note">Nothing is due on the snapshot date.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Candidate</th>
+                    <th>Last activity</th>
+                    <th>Why</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var flag in _due)
+                {
+                    <tr>
+                        <td class="name">@flag.Candidate.FullName <span class="muted">(@flag.Candidate.Id)</span></td>
+                        <td data-label="Last activity">@Formats.Date(flag.Candidate.LastActivityOn)</td>
+                        <td class="explain">@flag.Reason</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2>What anonymising actually does</h2>
+@if (_example is not null)
+{
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field</th>
+                    <th>Before</th>
+                    <th>After</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="name">Name</td>
+                    <td data-label="Before">@_example.FullName</td>
+                    <td data-label="After">@_exampleAfter!.FullName</td>
+                </tr>
+                <tr>
+                    <td class="name">Email</td>
+                    <td data-label="Before">@_example.Email</td>
+                    <td data-label="After">(empty)</td>
+                </tr>
+                <tr>
+                    <td class="name">Anonymised on</td>
+                    <td data-label="Before">not set</td>
+                    <td data-label="After">@Formats.Date(_exampleAfter.AnonymisedOn!.Value)</td>
+                </tr>
+                <tr>
+                    <td class="name">Applications</td>
+                    <td data-label="Before">counted</td>
+                    <td data-label="After">still counted</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="muted">Example taken from @_example.Id, one of the records due above.</p>
+}
+
+<h2>Inside the window</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Candidate</th>
+                <th>Consent</th>
+                <th class="num">Days until due</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in _inside)
+            {
+                <tr>
+                    <td class="name">@row.Person.FullName</td>
+                    <td data-label="Consent">@(row.Person.GdprConsent ? "given" : "not given")</td>
+                    <td class="num" data-label="Days until due">@row.Days</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<p class="note">
+    This page is read-only: it shows what the service decides. The API endpoint
+    <code>POST /api/retention/anonymise</code> is what actually writes the anonymised records.
+</p>
+
+@code {
+    private List<RetentionFlag> _due = new();
+    private Candidate? _example;
+    private Candidate? _exampleAfter;
+    private List<(Candidate Person, int Days)> _inside = new();
+
+    protected override void OnInitialized()
+    {
+        _due = RetentionSvc.DueForAnonymisation(Candidates, SampleAgency.AsOf).ToList();
+        _example = _due.FirstOrDefault()?.Candidate;
+        if (_example is not null)
+        {
+            _exampleAfter = RetentionSvc.Anonymise(new[] { _example }, SampleAgency.AsOf)[0];
+        }
+
+        _inside = Candidates
+            .Where(c => RetentionSvc.DaysUntilDue(c, SampleAgency.AsOf) is > 0)
+            .Select(c => (c, RetentionSvc.DaysUntilDue(c, SampleAgency.AsOf)!.Value))
+            .OrderBy(x => x.Item2)
+            .Take(10)
+            .ToList();
+    }
+}

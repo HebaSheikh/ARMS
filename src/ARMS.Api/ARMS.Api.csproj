@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ARMS.Core\ARMS.Core.csproj" />
+    <ProjectReference Include="..\ARMS.Data\ARMS.Data.csproj" />
+  </ItemGroup>
+
+</Project>
