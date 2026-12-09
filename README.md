@@ -11,13 +11,11 @@ The demo is the same C# services compiled to WebAssembly, running in the browser
 
 ## Both halves, in one repo
 
-| Part | What is in it |
-| --- | --- |
-| **UI** — `src/ARMS.Demo` | Blazor WebAssembly app with five screens: overview, pipeline, funnel, time to fill, retention. It runs the same services the API runs, in the browser, over the invented agency. |
-| **API** — `src/ARMS.Api` | Minimal-API endpoints over the same services: `GET /api/agency`, `GET /api/jobs`, `GET /api/jobs/{id}`, `GET /api/candidates`, `GET /api/applications`, `POST /api/applications/{id}/move`, `GET /api/funnel`, `GET /api/time-to-fill`, `GET /api/retention/due`, `POST /api/retention/anonymise`, `GET /api/dashboard`, `GET /api/health`. |
-| **Data** — `src/ARMS.Data` | EF Core over SQLite: `Job`, `Candidate`, `Application`, `Interview`, `Placement`, seeded with an invented agency. |
-| **Core** — `src/ARMS.Core` | `PipelineRules`, `FunnelService`, `TimeToFillService`, `RetentionService` and the models they return. |
-| **Tests** — `tests/ARMS.Tests` | xUnit over the pipeline rules, the funnel, time to fill and retention. |
+- **UI — `src/ARMS.Demo`**: Blazor WebAssembly app with five screens: overview, pipeline, funnel, time to fill, retention. It runs the same services the API runs, in the browser, over the invented agency.
+- **API — `src/ARMS.Api`**: Minimal-API endpoints over the same services: `GET /api/agency`, `GET /api/jobs`, `GET /api/jobs/{id}`, `GET /api/candidates`, `GET /api/applications`, `POST /api/applications/{id}/move`, `GET /api/funnel`, `GET /api/time-to-fill`, `GET /api/retention/due`, `POST /api/retention/anonymise`, `GET /api/dashboard`, `GET /api/health`.
+- **Data — `src/ARMS.Data`**: EF Core over SQLite: `Job`, `Candidate`, `Application`, `Interview`, `Placement`, seeded with an invented agency.
+- **Core — `src/ARMS.Core`**: `PipelineRules`, `FunnelService`, `TimeToFillService`, `RetentionService` and the models they return.
+- **Tests — `tests/ARMS.Tests`**: xUnit over the pipeline rules, the funnel, time to fill and retention.
 
 GitHub Pages can only serve static files, so the demo is the UI half compiled to WebAssembly: the same services, running in the browser. The API is real and runs locally with `dotnet run --project src/ARMS.Api`; it is not hosted anywhere.
 
