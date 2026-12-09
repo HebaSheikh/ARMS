@@ -1,13 +1,13 @@
-# ARMS — recruitment pipeline, funnel and GDPR retention in C#
+# ARMS
 
-A small, readable recruitment management engine in C#: jobs, candidates and applications go in,
-and out come a rules-enforced hiring pipeline, funnel conversion, time-to-fill and a GDPR retention
-list that says exactly which candidate records have to be forgotten.
+**A recruitment pipeline, its funnel and GDPR retention, in C#.** Jobs, candidates and applications go in; out come the allowed stage moves, conversion per stage, time to fill, and the list of candidate records that have to be forgotten.
 
-**Live demo:** https://hebasheikh.github.io/ARMS/ — the same C# services compiled to WebAssembly,
-running in the browser on an invented agency. No server, no sign-in, no database to install.
+[![Live demo](https://img.shields.io/badge/live_demo-hebasheikh.github.io%2FARMS-2563eb?style=flat-square&logo=githubpages&logoColor=white)](https://hebasheikh.github.io/ARMS/) [![CI](https://github.com/HebaSheikh/ARMS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HebaSheikh/ARMS/actions/workflows/ci.yml) [![Deploy demo](https://github.com/HebaSheikh/ARMS/actions/workflows/deploy-demo.yml/badge.svg?branch=main)](https://github.com/HebaSheikh/ARMS/actions/workflows/deploy-demo.yml)
+![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet&logoColor=white) ![C#](https://img.shields.io/badge/C%23-239120?style=flat-square&logo=csharp&logoColor=white) ![License: MIT](https://img.shields.io/badge/license-MIT-2563eb?style=flat-square)
 
-![The overview page](docs/screenshot-overview.png)
+[![The overview page](docs/screenshot-overview.png)](https://hebasheikh.github.io/ARMS/)
+
+The demo is the same C# services compiled to WebAssembly, running in the browser on an invented agency: no server, no sign-in, no database to install.
 
 On a phone the wide tables turn into stacked cards, so nothing has to be scrolled sideways:
 
