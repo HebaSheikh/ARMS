@@ -99,5 +99,8 @@ button.primary:disabled { opacity: .5; cursor: default; }
 
 @media (max-width: 560px) {
   .page { padding: 20px 14px 40px; }
-  th:nth-child(3), td:nth-child(3) { display: none; }
+  /* On a phone the application id and the job column fold away, so the table never scrolls sideways. */
+  th:nth-child(1), td:nth-child(1), th:nth-child(3), td:nth-child(3) { display: none; }
+  td, th { padding: 8px 4px; }
+  select { max-width: 100%; width: 100%; }
 }

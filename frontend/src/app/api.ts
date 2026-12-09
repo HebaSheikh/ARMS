@@ -38,8 +38,8 @@ export class Api {
     return base ? base.replace(/\/$/, '') : null;
   }
 
-  private async load<T>(name: string): Promise<T> {
-    const url = this.live ? `${this.base}/api/${name}` : `assets/api/${name}.json`;
+  private async load<T>(name: string, livePath = name): Promise<T> {
+    const url = this.live ? `${this.base}/api/${livePath}` : `assets/api/${name}.json`;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url} answered ${response.status}`);
     return (await response.json()) as T;
@@ -50,7 +50,7 @@ export class Api {
   candidates() { return this.load<Candidate[]>('candidates'); }
   funnel() { return this.load<Funnel>('funnel'); }
   timeToFill() { return this.load<TimeToFill>('time-to-fill'); }
-  retention() { return this.load<Retention>('retention/due'); }
+  retention() { return this.load<Retention>('retention-due', 'retention/due'); }
   dashboard() { return this.load<Dashboard>('dashboard'); }
 
   async applicationsFor(): Promise<Application[]> {
