@@ -10,6 +10,11 @@ obj/
 site/
 build/
 
+# The Angular frontend's dependencies and build output
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
 # Editors and OS files
 .vs/
 .vscode/
@@ -19,3 +24,6 @@ build/
 # Local settings
 appsettings.Local.json
 *.log
+
+# Local SQLite databases
+*.db

@@ -7,17 +7,33 @@
 
 [![The overview page](docs/screenshot-overview.png)](https://hebasheikh.github.io/ARMS/)
 
-The demo is the same C# services compiled to WebAssembly, running in the browser on an invented agency: no server, no sign-in, no database to install.
+The demo opens an Angular client with five screens: overview, pipeline, funnel, time to fill, retention. Every number on it was worked out by the ARMS C# API; GitHub Pages can only serve static files, so the page reads the responses that API returned for the sample agency, and points at a live API when you give it one. The Blazor WebAssembly version of the same five screens is still in the repo and still runs at [/ARMS/blazor/](https://hebasheikh.github.io/ARMS/blazor/).
 
 ## Both halves, in one repo
 
-- **UI — `src/ARMS.Demo`**: Blazor WebAssembly app with five screens: overview, pipeline, funnel, time to fill, retention. It runs the same services the API runs, in the browser, over the invented agency.
+- **UI — `frontend/`**: Angular 17 client (standalone components, hash routing) with five screens: overview, pipeline, funnel, time to fill, retention. It calls the API; open the demo with `?api=http://localhost:5099` and every screen reads a running API instead of the recorded responses. On Pages the same client reads `frontend/src/assets/api/*.json`, the responses the API produced for the sample agency, so the site is a working client over real API output rather than a mock-up of one.
+- **UI, second version — `src/ARMS.Demo`**: Blazor WebAssembly app with the same five screens, running the C# services in the browser. Published at `/ARMS/blazor/`.
 - **API — `src/ARMS.Api`**: Minimal-API endpoints over the same services: `GET /api/agency`, `GET /api/jobs`, `GET /api/jobs/{id}`, `GET /api/candidates`, `GET /api/applications`, `POST /api/applications/{id}/move`, `GET /api/funnel`, `GET /api/time-to-fill`, `GET /api/retention/due`, `POST /api/retention/anonymise`, `GET /api/dashboard`, `GET /api/health`.
-- **Data — `src/ARMS.Data`**: EF Core over SQLite: `Job`, `Candidate`, `Application`, `Interview`, `Placement`, seeded with an invented agency.
+- **Data — `src/ARMS.Data`**: EF Core over SQLite by default, with a SQL Server provider and migration set alongside it (`Migrations/SqlServer`): `Job`, `Candidate`, `Application`, `Interview`, `Placement`, seeded with an invented agency.
 - **Core — `src/ARMS.Core`**: `PipelineRules`, `FunnelService`, `TimeToFillService`, `RetentionService` and the models they return.
 - **Tests — `tests/ARMS.Tests`**: xUnit over the pipeline rules, the funnel, time to fill and retention.
 
-GitHub Pages can only serve static files, so the demo is the UI half compiled to WebAssembly: the same services, running in the browser. The API is real and runs locally with `dotnet run --project src/ARMS.Api`; it is not hosted anywhere.
+### What runs where
+
+- **On Pages**: the Angular client at `/ARMS/` and the Blazor client at `/ARMS/blazor/`. Both are static builds. The Angular one reads recorded API responses; the Blazor one computes in the browser from the same C# services. Neither calls a server, because GitHub Pages cannot host one.
+- **On your machine**: `dotnet run --project src/ARMS.Api` starts the API on `http://localhost:5099`, and `npm start` in `frontend/` serves the Angular client against it. That is the same client the demo serves, with `?api=` pointed at the API.
+
+### Running it on SQL Server
+
+SQLite is the default so the API runs with nothing installed. To run the same model on SQL Server, set `Database__Provider=SqlServer` and give it a connection string:
+
+```bash
+Database__Provider=SqlServer \
+ConnectionStrings__Default='Server=localhost;Database=ARMS;User Id=sa;Password=***;TrustServerCertificate=True' \
+dotnet run --project src/ARMS.Api
+```
+
+That path applies `src/ARMS.Data/Migrations/SqlServer` on startup (`dotnet ef database update` does the same by hand); SQLite keeps using `EnsureCreated`.
 
 On a phone the wide tables turn into stacked cards, so nothing has to be scrolled sideways:
 

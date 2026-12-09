@@ -8,7 +8,24 @@ var builder = WebApplication.CreateBuilder(args);
 // nothing else in this file changes.
 var connectionString = builder.Configuration.GetConnectionString("Default")
                        ?? "Data Source=arms.db";
-builder.Services.AddDbContext<ArmsDbContext>(options => options.UseSqlite(connectionString));
+
+// SQLite is the default so the API runs with nothing installed. Set Database:Provider to
+// "SqlServer" (and give a SQL Server connection string) to run the same model on SQL Server;
+// that path applies the migrations in Migrations/SqlServer instead of creating the schema.
+var useSqlServer = string.Equals(builder.Configuration["Database:Provider"], "SqlServer", StringComparison.OrdinalIgnoreCase)
+                   || connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase);
+
+builder.Services.AddDbContext<ArmsDbContext>(options =>
+{
+    if (useSqlServer)
+    {
+        options.UseSqlServer(connectionString);
+    }
+    else
+    {
+        options.UseSqlite(connectionString);
+    }
+});
 
 builder.Services.AddSingleton<FunnelService>();
 builder.Services.AddSingleton<TimeToFillService>();
@@ -22,7 +39,14 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ArmsDbContext>();
-    db.Database.EnsureCreated();
+    if (useSqlServer)
+    {
+        db.Database.Migrate();
+    }
+    else
+    {
+        db.Database.EnsureCreated();
+    }
     SeedData.EnsureSeeded(db);
 }
 

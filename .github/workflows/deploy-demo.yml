@@ -27,14 +27,27 @@ jobs:
       - name: Test
         run: dotnet test -c Release --nologo
 
-      - name: Publish the demo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build the Angular frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build -- --base-href /ARMS/
+
+      - name: Publish the Blazor demo
         run: dotnet publish src/ARMS.Demo -c Release -o build/demo --nologo
 
       - name: Stage the site
         run: |
-          mkdir -p site
-          if [ -f build/demo/index.html ]; then cp -r build/demo/. site/; else cp -r build/demo/wwwroot/. site/; fi
-          sed -i 's|<base href="/" />|<base href="/ARMS/" />|' site/index.html
+          mkdir -p site/blazor
+          # The Angular client is the site root.
+          cp -r frontend/dist/arms-ui/browser/. site/
+          # The Blazor WebAssembly version of the same five screens stays available at /ARMS/blazor/.
+          if [ -f build/demo/index.html ]; then cp -r build/demo/. site/blazor/; else cp -r build/demo/wwwroot/. site/blazor/; fi
+          sed -i 's|<base href="/" />|<base href="/ARMS/blazor/" />|' site/blazor/index.html
           cp site/index.html site/404.html
           touch site/.nojekyll
 
