@@ -2,8 +2,8 @@
 
 **A recruitment pipeline, its funnel and GDPR retention, in C#.** Jobs, candidates and applications go in; out come the allowed stage moves, conversion per stage, time to fill, and the list of candidate records that have to be forgotten.
 
-[![Live demo](https://img.shields.io/badge/live_demo-hebasheikh.github.io%2FARMS-2563eb?style=flat-square&logo=githubpages&logoColor=white)](https://hebasheikh.github.io/ARMS/) [![CI](https://github.com/HebaSheikh/ARMS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HebaSheikh/ARMS/actions/workflows/ci.yml) [![Deploy demo](https://github.com/HebaSheikh/ARMS/actions/workflows/deploy-demo.yml/badge.svg?branch=main)](https://github.com/HebaSheikh/ARMS/actions/workflows/deploy-demo.yml)
-![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet&logoColor=white) ![C#](https://img.shields.io/badge/C%23-239120?style=flat-square&logo=csharp&logoColor=white) ![License: MIT](https://img.shields.io/badge/license-MIT-2563eb?style=flat-square)
+[![Live demo](https://img.shields.io/badge/live_demo-hebasheikh.github.io%2FARMS-0090ff?style=flat-square&logo=githubpages&logoColor=white)](https://hebasheikh.github.io/ARMS/) [![CI](https://github.com/HebaSheikh/ARMS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HebaSheikh/ARMS/actions/workflows/ci.yml) [![Deploy demo](https://github.com/HebaSheikh/ARMS/actions/workflows/deploy-demo.yml/badge.svg?branch=main)](https://github.com/HebaSheikh/ARMS/actions/workflows/deploy-demo.yml)
+![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet&logoColor=white) ![C#](https://img.shields.io/badge/C%23-239120?style=flat-square&logo=csharp&logoColor=white) ![License: MIT](https://img.shields.io/badge/license-MIT-0090ff?style=flat-square)
 
 [![The overview page](docs/screenshot-overview.png)](https://hebasheikh.github.io/ARMS/)
 
